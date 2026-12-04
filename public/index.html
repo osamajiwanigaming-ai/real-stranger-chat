@@ -5,45 +5,88 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Real Stranger Chat — Talk to strangers!</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#222}
-  header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid #e5e5e5;flex-wrap:wrap}
-  .logo{font-size:28px;font-weight:bold;color:#f60}.logo span{color:#09f}
-  #online{color:#555;font-size:14px}
-  main{max-width:980px;margin:0 auto;padding:16px}
-  h1{font-size:22px}
-  .interests{width:100%;padding:10px;font-size:16px;border:1px solid #ccc;border-radius:6px}
-  .btns{display:flex;gap:12px;margin:16px 0;flex-wrap:wrap}
-  button{cursor:pointer;border:none;border-radius:6px;padding:14px 28px;font-size:18px;font-weight:bold;color:#fff}
-  .blue{background:#09f}.orange{background:#f60}.gray{background:#888}.red{background:#d33}
-  button:disabled{opacity:.5;cursor:default}
-  .videos{display:none;gap:8px;margin-bottom:8px}.videos.on{display:flex}
-  video{width:50%;background:#000;border-radius:6px;aspect-ratio:4/3;object-fit:cover}
-  #log{border:1px solid #ccc;border-radius:6px;height:300px;overflow-y:auto;padding:10px;background:#fafafa}
-  #log p{margin:4px 0}.you b{color:#09f}.stranger b{color:#d33}.sys{color:#777;font-style:italic}
-  .sendrow{display:flex;gap:8px;margin-top:8px}
-  #msg{flex:1;padding:12px;font-size:16px;border:1px solid #ccc;border-radius:6px}
-  .controls{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-  .controls button{padding:10px 18px;font-size:15px}
-  .safety{color:#666;font-size:13px;margin-top:14px}
-  @media(max-width:640px){.videos{flex-direction:column}video{width:100%}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#070812;--card:rgba(255,255,255,.06);--border:rgba(255,255,255,.12);--txt:#f4f5fb;--muted:#a7abc2;--a1:#7c3aed;--a2:#06b6d4;--a3:#f97316}
+  body{font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:radial-gradient(1000px 600px at 15% -10%,rgba(124,58,237,.35),transparent 60%),radial-gradient(900px 550px at 90% 0%,rgba(6,182,212,.28),transparent 60%),var(--bg);color:var(--txt);min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;max-width:1100px;margin:0 auto}
+  .logo{font-size:26px;font-weight:800;letter-spacing:-.5px}.logo em{font-style:normal;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .online-pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);padding:8px 14px;border-radius:999px;font-size:14px;color:var(--muted);backdrop-filter:blur(8px)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  main{max-width:1100px;margin:0 auto;padding:10px 20px 48px}
+  .hero{text-align:center;padding:38px 10px 8px}
+  .badge{display:inline-block;background:var(--card);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:999px;font-size:13px;margin-bottom:18px}
+  h1{font-size:clamp(38px,6vw,64px);line-height:1.05;font-weight:900;letter-spacing:-1.5px}
+  h1 .grad{background:linear-gradient(90deg,#a78bfa,#22d3ee,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:clamp(16px,2.4vw,19px);max-width:640px;margin:16px auto 0;line-height:1.55}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;max-width:720px;margin:28px auto 0;backdrop-filter:blur(12px);box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:left}
+  .panel label{font-size:14px;color:var(--muted);display:block;margin-bottom:8px;font-weight:600}
+  .interests{width:100%;padding:14px 16px;font-size:16px;border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.35);color:var(--txt);outline:none}
+  .interests:focus{border-color:var(--a2);box-shadow:0 0 0 3px rgba(6,182,212,.25)}
+  .btns{display:flex;gap:14px;margin-top:18px;flex-wrap:wrap}
+  button{cursor:pointer;border:none;border-radius:14px;padding:16px 30px;font-size:17px;font-weight:800;color:#fff;transition:transform .15s,box-shadow .15s,opacity .15s}
+  button:hover{transform:translateY(-2px)} button:disabled{opacity:.5;cursor:default}
+  .btn-video{flex:1;background:linear-gradient(90deg,var(--a1),var(--a2));box-shadow:0 12px 30px rgba(124,58,237,.4)}
+  .btn-text{flex:1;background:rgba(255,255,255,.1);border:1px solid var(--border);color:var(--txt)}
+  .trust{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin-top:16px}
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:42px}
+  .feat{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;backdrop-filter:blur(8px)}
+  .feat .ic{font-size:26px;margin-bottom:10px}.feat h3{font-size:17px;margin-bottom:6px}.feat p{color:var(--muted);font-size:14.5px;line-height:1.5}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px;text-align:center}
+  .step{padding:18px;border-radius:16px;border:1px dashed var(--border);color:var(--muted);font-size:14.5px}.step b{display:block;color:var(--txt);font-size:16px;margin-bottom:4px}
+  .section-title{text-align:center;font-size:24px;font-weight:800;margin-top:44px}
+  .safety{color:var(--muted);font-size:13.5px;text-align:center;max-width:680px;margin:34px auto 0;line-height:1.6}
+  #chatUI{max-width:860px;margin:10px auto 0}
+  .videos{display:none;gap:10px;margin-bottom:10px}.videos.on{display:flex}
+  video{width:50%;background:#000;border-radius:16px;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--border)}
+  #log{border:1px solid var(--border);border-radius:16px;height:320px;overflow-y:auto;padding:16px;background:rgba(0,0,0,.35)}
+  #log p{margin:6px 0;line-height:1.45}.you b{color:#22d3ee}.stranger b{color:#fb923c}.sys{color:var(--muted);font-style:italic}
+  .sendrow{display:flex;gap:10px;margin-top:10px}
+  #msg{flex:1;padding:14px 16px;font-size:16px;border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.35);color:var(--txt);outline:none}
+  #msg:focus{border-color:var(--a2)}
+  .controls{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .controls button{padding:12px 22px;font-size:15px;border-radius:12px}
+  .red{background:#dc2626}.orange{background:linear-gradient(90deg,#f97316,#f43f5e)}.gray{background:rgba(255,255,255,.12);border:1px solid var(--border);color:var(--txt)}
+  .blue{background:linear-gradient(90deg,var(--a1),var(--a2))}
+  @media(max-width:640px){.videos{flex-direction:column}video{width:100%}.btns button{flex:1 1 100%}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">stranger<span>chat</span></div>
-  <div id="online">… online now</div>
+  <div class="logo">stranger<em>chat</em></div>
+  <div class="online-pill"><span class="dot"></span><span id="online">Connecting…</span></div>
 </header>
 <main>
   <div id="home">
-    <h1>Talk to strangers!</h1>
-    <p>Meet real people from around the world, 1-on-1. No sign-up. Chats are not saved.</p>
-    <label>What do you want to talk about? (optional, comma separated)</label>
-    <input id="interests" class="interests" placeholder="music, football, movies, gaming">
-    <div class="btns">
-      <button class="blue" id="startText">Text chat</button>
-      <button class="blue" id="startVideo">Video chat</button>
-    </div>
-    <p class="safety">Stay safe: never share personal info (name, address, socials, payment details). You must be 18+ or use this with a parent/guardian's permission where required. Press Stop / Next anytime.</p>
+    <section class="hero">
+      <div class="badge">🌍 Free · No sign-up · Real people only</div>
+      <h1>Talk to strangers,<br><span class="grad">anywhere on Earth.</span></h1>
+      <p class="sub">Meet real people from around the world in instant 1-on-1 video and text chats. No bots, no fake profiles, no accounts — just press start.</p>
+      <div class="panel">
+        <label for="interests">What do you want to talk about? (optional)</label>
+        <input id="interests" class="interests" placeholder="music, football, movies, gaming, anime…">
+        <div class="btns">
+          <button class="btn-video" id="startVideo">📹 Start Video Chat</button>
+          <button class="btn-text" id="startText">💬 Start Text Chat</button>
+        </div>
+        <div class="trust"><span>⚡ Matched in seconds</span><span>🔒 Chats are never saved</span><span>🚪 Leave anytime — Next / Stop</span></div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feat"><div class="ic">🎥</div><h3>Real video, face to face</h3><p>Peer-to-peer HD video connects you directly with a real person — not a recording, not a bot.</p></div>
+      <div class="feat"><div class="ic">🎯</div><h3>Matched by interests</h3><p>Add topics you love and we'll try to pair you with someone who loves them too, anywhere in the world.</p></div>
+      <div class="feat"><div class="ic">🛡️</div><h3>Private by design</h3><p>No accounts, no profiles, no history. When a chat ends, it's gone — nothing is stored.</p></div>
+    </section>
+
+    <h2 class="section-title">How it works</h2>
+    <section class="steps">
+      <div class="step"><b>1. Press Start</b>Choose video or text — no sign-up needed.</div>
+      <div class="step"><b>2. Get matched</b>We pair you with someone online right now.</div>
+      <div class="step"><b>3. Say hi 👋</b>Chat, make a friend, or press Next for someone new.</div>
+    </section>
+
+    <p class="safety">Stay safe: never share personal info (real name, address, socials, payment details) with strangers. You must be 18+, or use this with a parent/guardian's permission where required. Be kind — there's a real person on the other side.</p>
   </div>
 
   <div id="chatUI" style="display:none">
@@ -54,7 +97,7 @@
     <div id="log"></div>
     <div class="sendrow">
       <input id="msg" placeholder="Type a message…" autocomplete="off">
-      <button class="blue" id="sendBtn" style="padding:10px 20px;font-size:15px">Send</button>
+      <button class="blue" id="sendBtn" style="padding:12px 22px;font-size:15px">Send</button>
     </div>
     <div class="controls">
       <button class="red" id="stopBtn">Stop</button>
