@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: real-stranger-chat
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
