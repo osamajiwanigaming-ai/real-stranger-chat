@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Stranger Chat — Talk to strangers!</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#222}
+  header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid #e5e5e5;flex-wrap:wrap}
+  .logo{font-size:28px;font-weight:bold;color:#f60}.logo span{color:#09f}
+  #online{color:#555;font-size:14px}
+  main{max-width:980px;margin:0 auto;padding:16px}
+  h1{font-size:22px}
+  .interests{width:100%;padding:10px;font-size:16px;border:1px solid #ccc;border-radius:6px}
+  .btns{display:flex;gap:12px;margin:16px 0;flex-wrap:wrap}
+  button{cursor:pointer;border:none;border-radius:6px;padding:14px 28px;font-size:18px;font-weight:bold;color:#fff}
+  .blue{background:#09f}.orange{background:#f60}.gray{background:#888}.red{background:#d33}
+  button:disabled{opacity:.5;cursor:default}
+  .videos{display:none;gap:8px;margin-bottom:8px}.videos.on{display:flex}
+  video{width:50%;background:#000;border-radius:6px;aspect-ratio:4/3;object-fit:cover}
+  #log{border:1px solid #ccc;border-radius:6px;height:300px;overflow-y:auto;padding:10px;background:#fafafa}
+  #log p{margin:4px 0}.you b{color:#09f}.stranger b{color:#d33}.sys{color:#777;font-style:italic}
+  .sendrow{display:flex;gap:8px;margin-top:8px}
+  #msg{flex:1;padding:12px;font-size:16px;border:1px solid #ccc;border-radius:6px}
+  .controls{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .controls button{padding:10px 18px;font-size:15px}
+  .safety{color:#666;font-size:13px;margin-top:14px}
+  @media(max-width:640px){.videos{flex-direction:column}video{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">stranger<span>chat</span></div>
+  <div id="online">… online now</div>
+</header>
+<main>
+  <div id="home">
+    <h1>Talk to strangers!</h1>
+    <p>Meet real people from around the world, 1-on-1. No sign-up. Chats are not saved.</p>
+    <label>What do you want to talk about? (optional, comma separated)</label>
+    <input id="interests" class="interests" placeholder="music, football, movies, gaming">
+    <div class="btns">
+      <button class="blue" id="startText">Text chat</button>
+      <button class="blue" id="startVideo">Video chat</button>
+    </div>
+    <p class="safety">Stay safe: never share personal info (name, address, socials, payment details). You must be 18+ or use this with a parent/guardian's permission where required. Press Stop / Next anytime.</p>
+  </div>
+
+  <div id="chatUI" style="display:none">
+    <div class="videos" id="videos">
+      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" autoplay playsinline muted></video>
+    </div>
+    <div id="log"></div>
+    <div class="sendrow">
+      <input id="msg" placeholder="Type a message…" autocomplete="off">
+      <button class="blue" id="sendBtn" style="padding:10px 20px;font-size:15px">Send</button>
+    </div>
+    <div class="controls">
+      <button class="red" id="stopBtn">Stop</button>
+      <button class="orange" id="nextBtn">Next ❯</button>
+      <button class="gray" id="muteBtn" style="display:none">Mute</button>
+      <button class="gray" id="camBtn" style="display:none">Camera off</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+const ws = new WebSocket(proto + '//' + location.host);
+let mode = 'text', pc = null, localStream = null, connected = false;
+
+const ICE = { iceServers: [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' }
+  // For production behind strict NATs, add a TURN server (see README) e.g.:
+  // { urls: 'turn:YOUR_TURN_HOST:3478', username: '...', credential: '...' }
+]};
+
+function log(text, cls='sys'){
+  const p=document.createElement('p'); if(cls!=='sys') p.className=cls;
+  if(cls==='sys'){ p.innerHTML='<span class="sys">'+text+'</span>'; }
+  else { const b=document.createElement('b'); b.textContent=cls==='you'?'You: ':'Stranger: ';
+         p.appendChild(b); p.appendChild(document.createTextNode(text)); }
+  $('log').appendChild(p); $('log').scrollTop=$('log').scrollHeight;
+}
+function interests(){ return $('interests').value.split(',').map(s=>s.trim()).filter(Boolean); }
+
+async function start(m){
+  mode=m;
+  $('home').style.display='none'; $('chatUI').style.display='block';
+  $('log').innerHTML='';
+  const isVideo = m==='video';
+  $('videos').classList.toggle('on', isVideo);
+  $('muteBtn').style.display = isVideo?'':'none';
+  $('camBtn').style.display = isVideo?'':'none';
+  if(isVideo){
+    try{ localStream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+         $('localVideo').srcObject = localStream; }
+    catch(e){ log('Camera/mic permission denied — continuing without your video.'); }
+  }
+  log('Looking for someone you can chat with…');
+  ws.send(JSON.stringify({type:'join', mode, interests:interests()}));
+}
+function cleanupPeer(){
+  connected=false;
+  if(pc){ try{pc.close()}catch(e){} pc=null; }
+  $('remoteVideo').srcObject=null;
+}
+function stopAll(){
+  ws.send(JSON.stringify({type:'stop'}));
+  cleanupPeer();
+  if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
+  $('chatUI').style.display='none'; $('home').style.display='block';
+}
+async function makePeer(initiator){
+  cleanupPeer();
+  pc = new RTCPeerConnection(ICE);
+  if(localStream) localStream.getTracks().forEach(t=>pc.addTrack(t, localStream));
+  pc.ontrack = e => { $('remoteVideo').srcObject = e.streams[0]; };
+  pc.onicecandidate = e => { if(e.candidate) ws.send(JSON.stringify({type:'signal', kind:'ice', candidate:e.candidate})); };
+  if(initiator){
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    ws.send(JSON.stringify({type:'signal', kind:'offer', sdp:pc.localDescription}));
+  }
+}
+ws.onmessage = async (ev) => {
+  const m = JSON.parse(ev.data);
+  if(m.type==='online'){ $('online').textContent = m.count + ' online now'; }
+  else if(m.type==='matched'){
+    connected=true;
+    log("You're now chatting with a random stranger. Say hi!" + (m.common && m.common.length ? ' You both like: '+m.common.join(', ') : ''));
+    if(mode==='video') makePeer(m.initiator);
+  }
+  else if(m.type==='partner_left'){ log('Stranger has disconnected.'); cleanupPeer(); }
+  else if(m.type==='chat'){ log(m.text, 'stranger'); }
+  else if(m.type==='signal' && pc){
+    if(m.kind==='offer'){ await pc.setRemoteDescription(m.sdp);
+      const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+      ws.send(JSON.stringify({type:'signal', kind:'answer', sdp:pc.localDescription})); }
+    else if(m.kind==='answer'){ await pc.setRemoteDescription(m.sdp); }
+    else if(m.kind==='ice'){ try{ await pc.addIceCandidate(m.candidate); }catch(e){} }
+  }
+  else if(m.type==='signal' && !pc && m.kind==='offer'){
+    await makePeer(false);
+    await pc.setRemoteDescription(m.sdp);
+    const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+    ws.send(JSON.stringify({type:'signal', kind:'answer', sdp:pc.localDescription}));
+  }
+};
+function sendMsg(){
+  const t=$('msg').value.trim(); if(!t || !connected) return;
+  ws.send(JSON.stringify({type:'chat', text:t})); log(t,'you'); $('msg').value='';
+}
+$('startText').onclick=()=>start('text');
+$('startVideo').onclick=()=>start('video');
+$('sendBtn').onclick=sendMsg;
+$('msg').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMsg(); });
+$('stopBtn').onclick=stopAll;
+$('nextBtn').onclick=()=>{ cleanupPeer(); $('log').innerHTML=''; log('Looking for someone new…'); ws.send(JSON.stringify({type:'next'})); };
+$('muteBtn').onclick=()=>{ if(!localStream) return; const t=localStream.getAudioTracks()[0]; t.enabled=!t.enabled; $('muteBtn').textContent=t.enabled?'Mute':'Unmute'; };
+$('camBtn').onclick=()=>{ if(!localStream) return; const t=localStream.getVideoTracks()[0]; t.enabled=!t.enabled; $('camBtn').textContent=t.enabled?'Camera off':'Camera on'; };
+</script>
+</body>
+</html>
