@@ -36,7 +36,6 @@
   .step{padding:18px;border-radius:16px;border:1px dashed var(--border);color:var(--muted);font-size:14.5px}.step b{display:block;color:var(--txt);font-size:16px;margin-bottom:4px}
   .section-title{text-align:center;font-size:24px;font-weight:800;margin-top:44px}
   .safety{color:var(--muted);font-size:13.5px;text-align:center;max-width:680px;margin:34px auto 0;line-height:1.6}
-  /* Chat UI — classic Omegle video-chat layout (like the reference screenshots) */
   body.in-chat{background:#e9e9e9;color:#222}
   body.in-chat .logo{color:#222}
   body.in-chat .online-pill{background:#fff;border-color:#ccc;color:#555}
@@ -68,6 +67,24 @@
   #msg:focus{border-color:#1e8fe8}
   .blue{background:linear-gradient(#4db2ff,#1e8fe8)}
   #sendBtn{border-radius:5px}
+  .om-classic-head{display:none}
+  #chatUI:not(.is-video) .om-classic-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 10px;border-bottom:1px solid #eee;margin-bottom:8px}
+  .om-brand{font-size:25px;font-weight:800;color:#f60;letter-spacing:-.5px;display:flex;align-items:center;gap:5px}
+  .om-brand .swirl{font-size:23px}
+  .om-talk{font-size:21px;font-weight:800;color:#111}
+  .om-users{font-size:14.5px;color:#333;min-width:120px;text-align:right}
+  body.mode-text header{display:none}
+  body.mode-text main{padding-top:14px}
+  #chatUI:not(.is-video) .om-top{display:none}
+  #chatUI:not(.is-video) #log{height:52vh;min-height:320px;border-color:#bbb;font-size:15px;font-family:Arial,Helvetica,sans-serif}
+  #chatUI:not(.is-video) .you b{color:#0000ee}
+  #chatUI:not(.is-video) .stranger b{color:#ff0000}
+  #chatUI:not(.is-video) .sys{color:#666}
+  #disconnectBtn{display:none}
+  #chatUI:not(.is-video) #disconnectBtn{display:block;background:#fff;border:1px solid #bbb;color:#222;border-radius:3px;font-weight:600;font-size:15px;padding:12px 10px;min-width:112px}
+  #chatUI:not(.is-video) #msg{height:52px}
+  #chatUI:not(.is-video) #sendBtn{background:#fff;border:1px solid #bbb;color:#222;border-radius:3px;font-weight:600;min-width:112px}
+  #chatUI:not(.is-video) .sendrow{align-items:stretch}
   @media(max-width:700px){#chatUI.is-video .om-layout{grid-template-columns:1fr;grid-template-areas:"videos" "right" "sendrow" "newbtn"}.btns button{flex:1 1 100%}}
 </style>
 </head>
@@ -92,24 +109,25 @@
         <div class="trust"><span>⚡ Matched in seconds</span><span>🔒 Chats are never saved</span><span>🚪 Leave anytime — Next / Stop</span></div>
       </div>
     </section>
-
     <section class="features">
       <div class="feat"><div class="ic">🎥</div><h3>Real video, face to face</h3><p>Peer-to-peer HD video connects you directly with a real person — not a recording, not a bot.</p></div>
       <div class="feat"><div class="ic">🎯</div><h3>Matched by interests</h3><p>Add topics you love and we'll try to pair you with someone who loves them too, anywhere in the world.</p></div>
       <div class="feat"><div class="ic">🛡️</div><h3>Private by design</h3><p>No accounts, no profiles, no history. When a chat ends, it's gone — nothing is stored.</p></div>
     </section>
-
     <h2 class="section-title">How it works</h2>
     <section class="steps">
       <div class="step"><b>1. Press Start</b>Choose video or text — no sign-up needed.</div>
       <div class="step"><b>2. Get matched</b>We pair you with someone online right now.</div>
       <div class="step"><b>3. Say hi 👋</b>Chat, make a friend, or press Next for someone new.</div>
     </section>
-
     <p class="safety">Stay safe: never share personal info (real name, address, socials, payment details) with strangers. You must be 18+, or use this with a parent/guardian's permission where required. Be kind — there's a real person on the other side.</p>
   </div>
-
   <div id="chatUI" style="display:none">
+    <div class="om-classic-head">
+      <div class="om-brand"><span class="swirl">🌀</span>strangerchat</div>
+      <div class="om-talk">Talk to strangers!</div>
+      <div class="om-users"><span id="onlineClassic">Connecting…</span></div>
+    </div>
     <div class="om-layout">
       <div class="om-videos videos" id="videos">
         <div class="om-vidwrap"><video id="remoteVideo" autoplay playsinline></video><span class="om-watermark">strangerchat</span><span class="om-tag">Stranger</span></div>
@@ -128,26 +146,19 @@
       </div>
       <button class="om-newbtn" id="nextBtn">New<span>Esc</span></button>
       <div class="sendrow">
+        <button id="disconnectBtn">Disconnect</button>
         <input id="msg" placeholder="Type a message…" autocomplete="off">
         <button class="blue" id="sendBtn" style="padding:12px 22px;font-size:15px">Send</button>
       </div>
     </div>
   </div>
 </main>
-
 <script>
 const $ = id => document.getElementById(id);
 const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
 const ws = new WebSocket(proto + '//' + location.host);
-let mode = 'text', pc = null, localStream = null, connected = false;
-
-const ICE = { iceServers: [
-  { urls: 'stun:stun.l.google.com:19302' },
-  { urls: 'stun:stun1.l.google.com:19302' }
-  // For production behind strict NATs, add a TURN server (see README) e.g.:
-  // { urls: 'turn:YOUR_TURN_HOST:3478', username: '...', credential: '...' }
-]};
-
+let mode = 'text', pc = null, localStream = null, connected = false, searching = false;
+const ICE = { iceServers: [ { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' } ]};
 function log(text, cls='sys'){
   const p=document.createElement('p'); if(cls!=='sys') p.className=cls;
   if(cls==='sys'){ p.innerHTML='<span class="sys">'+text+'</span>'; }
@@ -156,77 +167,55 @@ function log(text, cls='sys'){
   $('log').appendChild(p); $('log').scrollTop=$('log').scrollHeight;
 }
 function interests(){ return $('interests').value.split(',').map(s=>s.trim()).filter(Boolean); }
-
+function syncDisc(){ if(mode!=='text') return; $('disconnectBtn').textContent = connected ? 'Disconnect' : (searching ? 'Stop' : 'New'); }
 async function start(m){
   mode=m;
   $('home').style.display='none'; $('chatUI').style.display='block';
   $('log').innerHTML='';
   const isVideo = m==='video';
   document.body.classList.add('in-chat');
+  document.body.classList.toggle('mode-text', !isVideo);
   $('chatUI').classList.toggle('is-video', isVideo);
   $('switchModeLink').textContent = isVideo ? 'switch to text' : 'switch to video';
   $('videos').classList.toggle('on', isVideo);
   $('muteBtn').style.display = isVideo?'':'none';
   $('camBtn').style.display = isVideo?'':'none';
   if(isVideo){
-    try{ localStream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-         $('localVideo').srcObject = localStream; }
+    try{ localStream = await navigator.mediaDevices.getUserMedia({video:true,audio:true}); $('localVideo').srcObject = localStream; }
     catch(e){ log('Camera/mic permission denied — continuing without your video.'); }
   }
-  log('Looking for someone you can chat with…');
+  searching = true; syncDisc();
+  log(isVideo ? 'Looking for someone you can chat with…' : 'Looking for someone you can chat with. Hang on.');
   ws.send(JSON.stringify({type:'join', mode, interests:interests()}));
 }
-function cleanupPeer(){
-  connected=false;
-  if(pc){ try{pc.close()}catch(e){} pc=null; }
-  $('remoteVideo').srcObject=null;
-}
+function cleanupPeer(){ connected=false; if(pc){ try{pc.close()}catch(e){} pc=null; } $('remoteVideo').srcObject=null; }
 function stopAll(){
-  ws.send(JSON.stringify({type:'stop'}));
-  cleanupPeer();
+  ws.send(JSON.stringify({type:'stop'})); searching = false; cleanupPeer();
   if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
-  document.body.classList.remove('in-chat');
+  document.body.classList.remove('in-chat'); document.body.classList.remove('mode-text');
   $('chatUI').style.display='none'; $('home').style.display='block';
 }
 async function makePeer(initiator){
-  cleanupPeer();
-  pc = new RTCPeerConnection(ICE);
+  cleanupPeer(); pc = new RTCPeerConnection(ICE);
   if(localStream) localStream.getTracks().forEach(t=>pc.addTrack(t, localStream));
   pc.ontrack = e => { $('remoteVideo').srcObject = e.streams[0]; };
   pc.onicecandidate = e => { if(e.candidate) ws.send(JSON.stringify({type:'signal', kind:'ice', candidate:e.candidate})); };
-  if(initiator){
-    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-    ws.send(JSON.stringify({type:'signal', kind:'offer', sdp:pc.localDescription}));
-  }
+  if(initiator){ const offer = await pc.createOffer(); await pc.setLocalDescription(offer); ws.send(JSON.stringify({type:'signal', kind:'offer', sdp:pc.localDescription})); }
 }
 ws.onmessage = async (ev) => {
   const m = JSON.parse(ev.data);
-  if(m.type==='online'){ $('online').textContent = m.count + ' online now'; }
-  else if(m.type==='matched'){
-    connected=true;
-    log("You're now chatting with a random stranger. Say hi!" + (m.common && m.common.length ? ' You both like: '+m.common.join(', ') : ''));
-    if(mode==='video') makePeer(m.initiator);
-  }
-  else if(m.type==='partner_left'){ log('Stranger has disconnected.'); cleanupPeer(); }
+  if(m.type==='online'){ $('online').textContent = m.count + ' online now'; $('onlineClassic').textContent = m.count + ' users online'; }
+  else if(m.type==='matched'){ connected=true; searching=false; syncDisc(); log("You're now chatting with a random stranger. Say hi!" + (m.common && m.common.length ? ' You both like: '+m.common.join(', ') : '')); if(mode==='video') makePeer(m.initiator); }
+  else if(m.type==='partner_left'){ log('Stranger has disconnected.'); cleanupPeer(); syncDisc(); }
   else if(m.type==='chat'){ log(m.text, 'stranger'); }
   else if(m.type==='signal' && pc){
-    if(m.kind==='offer'){ await pc.setRemoteDescription(m.sdp);
-      const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-      ws.send(JSON.stringify({type:'signal', kind:'answer', sdp:pc.localDescription})); }
+    if(m.kind==='offer'){ await pc.setRemoteDescription(m.sdp); const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); ws.send(JSON.stringify({type:'signal', kind:'answer', sdp:pc.localDescription})); }
     else if(m.kind==='answer'){ await pc.setRemoteDescription(m.sdp); }
     else if(m.kind==='ice'){ try{ await pc.addIceCandidate(m.candidate); }catch(e){} }
   }
-  else if(m.type==='signal' && !pc && m.kind==='offer'){
-    await makePeer(false);
-    await pc.setRemoteDescription(m.sdp);
-    const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-    ws.send(JSON.stringify({type:'signal', kind:'answer', sdp:pc.localDescription}));
-  }
+  else if(m.type==='signal' && !pc && m.kind==='offer'){ await makePeer(false); await pc.setRemoteDescription(m.sdp); const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); ws.send(JSON.stringify({type:'signal', kind:'answer', sdp:pc.localDescription})); }
 };
-function sendMsg(){
-  const t=$('msg').value.trim(); if(!t || !connected) return;
-  ws.send(JSON.stringify({type:'chat', text:t})); log(t,'you'); $('msg').value='';
-}
+function sendMsg(){ const t=$('msg').value.trim(); if(!t || !connected) return; ws.send(JSON.stringify({type:'chat', text:t})); log(t,'you'); $('msg').value=''; }
 $('startText').onclick=()=>start('text');
 $('startVideo').onclick=()=>start('video');
 $('newTopBtn').onclick=()=>$('nextBtn').click();
@@ -234,7 +223,13 @@ $('switchModeLink').onclick=(e)=>{ e.preventDefault(); const target = mode==='vi
 $('sendBtn').onclick=sendMsg;
 $('msg').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMsg(); });
 $('stopBtn').onclick=stopAll;
-$('nextBtn').onclick=()=>{ cleanupPeer(); $('log').innerHTML=''; log('Looking for someone new…'); ws.send(JSON.stringify({type:'next'})); };
+$('nextBtn').onclick=()=>{ cleanupPeer(); $('log').innerHTML=''; searching=true; syncDisc(); log('Looking for someone new…'); ws.send(JSON.stringify({type:'next'})); };
+$('disconnectBtn').onclick=()=>{
+  if(connected){ ws.send(JSON.stringify({type:'stop'})); cleanupPeer(); searching=false; log('You have disconnected.'); syncDisc(); }
+  else if(searching){ ws.send(JSON.stringify({type:'stop'})); searching=false; log('Stopped looking.'); syncDisc(); }
+  else { $('log').innerHTML=''; searching=true; syncDisc(); log('Looking for someone you can chat with. Hang on.'); ws.send(JSON.stringify({type:'join', mode, interests:interests()})); }
+};
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('chatUI').style.display!=='none'){ if(mode==='text') $('disconnectBtn').click(); else $('nextBtn').click(); } });
 $('muteBtn').onclick=()=>{ if(!localStream) return; const t=localStream.getAudioTracks()[0]; t.enabled=!t.enabled; $('muteBtn').textContent=t.enabled?'Mute':'Unmute'; };
 $('camBtn').onclick=()=>{ if(!localStream) return; const t=localStream.getVideoTracks()[0]; t.enabled=!t.enabled; $('camBtn').textContent=t.enabled?'Camera off':'Camera on'; };
 </script>
