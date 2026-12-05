@@ -72,7 +72,7 @@
   .om-brand{font-size:25px;font-weight:800;color:#f60;letter-spacing:-.5px;display:flex;align-items:center;gap:5px}
   .om-brand .swirl{font-size:23px}
   .om-talk{font-size:21px;font-weight:800;color:#111}
-  .om-users{font-size:14.5px;color:#333;min-width:120px;text-align:right}
+  .om-users{font-size:14.5px;color:#333;text-align:right;white-space:nowrap}
   body.mode-text header{display:none}
   body.mode-text main{padding-top:14px}
   #chatUI:not(.is-video) .om-top{display:none}
@@ -85,6 +85,20 @@
   #chatUI:not(.is-video) #msg{height:52px}
   #chatUI:not(.is-video) #sendBtn{background:#fff;border:1px solid #bbb;color:#222;border-radius:3px;font-weight:600;min-width:112px}
   #chatUI:not(.is-video) .sendrow{align-items:stretch}
+ /* Text chat — responsive (phones) */
+ @media(max-width:700px){
+    main{padding:8px 8px 32px}
+    #chatUI{padding:8px 6px}
+    #chatUI:not(.is-video) .om-classic-head{flex-wrap:wrap;padding-bottom:8px}
+    .om-brand{font-size:20px}.om-brand .swirl{font-size:19px}
+    .om-talk{font-size:17px;order:3;flex:1 1 100%;text-align:center;margin-top:2px}
+    .om-users{font-size:12.5px}
+    #chatUI:not(.is-video) #log{height:48vh;min-height:260px;font-size:14.5px;padding:10px}
+    #chatUI:not(.is-video) #disconnectBtn{min-width:84px;font-size:14px;padding:10px 6px}
+    #chatUI:not(.is-video) #sendBtn{min-width:84px;font-size:14px;padding:10px 6px}
+    #chatUI:not(.is-video) #msg{height:48px;font-size:15px;padding:10px;min-width:0}
+ }
+ 
   @media(max-width:700px){#chatUI.is-video .om-layout{grid-template-columns:1fr;grid-template-areas:"videos" "right" "sendrow" "newbtn"}.btns button{flex:1 1 100%}}
 </style>
 </head>
