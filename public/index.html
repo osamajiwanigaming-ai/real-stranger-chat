@@ -84,7 +84,8 @@
   #chatUI:not(.is-video) #disconnectBtn{display:block;background:#fff;border:1px solid #bbb;color:#222;border-radius:3px;font-weight:600;font-size:15px;padding:12px 10px;min-width:112px}
   #chatUI:not(.is-video) #msg{height:52px}
   #chatUI:not(.is-video) #sendBtn{background:#fff;border:1px solid #bbb;color:#222;border-radius:3px;font-weight:600;min-width:112px}
-  #chatUI:not(.is-video) .sendrow{align-items:stretch}
+  #chatUI:not(.is-video) .sendrow{align-items:stretch}#chatUI:not(.is-video) 
+ .om-layout{display:flex;flex-direction:column}
  /* Text chat — responsive (phones) */
  @media(max-width:700px){
     main{padding:8px 8px 32px}
@@ -100,6 +101,11 @@
  }
  
   @media(max-width:700px){#chatUI.is-video .om-layout{grid-template-columns:1fr;grid-template-areas:"videos" "right" "sendrow" "newbtn"}.btns button{flex:1 1 100%}}
+/* UX polish — viewer experience */ html{scroll-behavior:smooth} button{touch-action:manipulation;-webkit-tap-highlight-color:transparent} button:active{transform:scale(.97)} button:focus-visible,a:focus-visible{outline:2px solid #1e8fe8;outline-offset:2px} #msg{font-size:16px} #msg:disabled{background:#f4f4f4;color:#888} #sendBtn:disabled{opacity:.45;cursor:not-allowed;transform:none} #log{scroll-behavior:smooth} #log p{animation:msgIn .18s ease-out} @keyframes msgIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}} #log::-webkit-scrollbar{width:9px}#log::-webkit-scrollbar-thumb{background:#c9c9c9;border-radius:99px;border:2px solid #fff} .hero>*{animation:fadeUp .5s ease-out both} .panel{animation:fadeUp .5s .08s ease-out both} 
+ @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}} 
+ .feat{transition:transform .15s,box-shadow .15s}.feat:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.35)} 
+ #chatUI{animation:fadeUp .25s ease-out} 
+ @media(max-width:700px){#chatUI:not(.is-video) #log{height:48dvh}} 
 </style>
 </head>
 <body>
@@ -181,7 +187,7 @@ function log(text, cls='sys'){
   $('log').appendChild(p); $('log').scrollTop=$('log').scrollHeight;
 }
 function interests(){ return $('interests').value.split(',').map(s=>s.trim()).filter(Boolean); }
-function syncDisc(){ if(mode!=='text') return; $('disconnectBtn').textContent = connected ? 'Disconnect' : (searching ? 'Stop' : 'New'); }
+function syncDisc(){ const inp=$('msg'), sbtn=$('sendBtn'); if(connected){ inp.disabled=false; sbtn.disabled=false; inp.placeholder='Type a message…'; inp.focus(); } else if(searching){ inp.disabled=true; sbtn.disabled=true; inp.placeholder='Looking for a stranger…'; } else { inp.disabled=true; sbtn.disabled=true; inp.placeholder = mode==='text' ? 'Press New to find a stranger' : 'Disconnected'; } if(mode!=='text') return; $('disconnectBtn').textContent = connected ? 'Disconnect' : (searching ? 'Stop' : 'New'); }
 async function start(m){
   mode=m;
   $('home').style.display='none'; $('chatUI').style.display='block';
