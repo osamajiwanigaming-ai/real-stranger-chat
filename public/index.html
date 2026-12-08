@@ -361,12 +361,12 @@ function stopCamWatch(){
   const a=$('camAlert'); if(a) a.style.display='none';
 }
 function cleanupPeer(){
-  connected=false;
   if(pc){ try{pc.close()}catch(e){} pc=null; }
   $('remoteVideo').srcObject=null;
 }
 function stopAll(){
   ws.send(JSON.stringify({type:'stop'}));
+  connected = false;
   searching = false;
   stopCamWatch();
   cleanupPeer();
@@ -394,7 +394,7 @@ ws.onmessage = async (ev) => {
     log("You're now chatting with a random stranger. Say hi!" + (m.common && m.common.length ? ' You both like: '+m.common.join(', ') : ''));
     if(mode==='video') makePeer(m.initiator);
   }
-  else if(m.type==='partner_left'){ log('Stranger has disconnected.'); cleanupPeer(); syncDisc(); }
+  else if(m.type==='partner_left'){ log('Stranger has disconnected.'); connected=false; cleanupPeer(); syncDisc(); }
   else if(m.type==='chat'){ log(m.text, 'stranger'); }
   else if(m.type==='signal' && pc){
     if(m.kind==='offer'){ await pc.setRemoteDescription(m.sdp);
@@ -425,10 +425,10 @@ $('switchModeLink').onclick=(e)=>{ e.preventDefault(); const target = mode==='vi
 $('sendBtn').onclick=sendMsg;
 $('msg').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMsg(); });
 $('stopBtn').onclick=stopAll;
-$('nextBtn').onclick=()=>{ cleanupPeer(); $('log').innerHTML=''; searching=true; syncDisc(); log('Looking for someone new…'); ws.send(JSON.stringify({type:'next'})); };
+$('nextBtn').onclick=()=>{ connected=false; cleanupPeer(); $('log').innerHTML=''; searching=true; syncDisc(); log('Looking for someone new…'); ws.send(JSON.stringify({type:'next'})); };
 $('disconnectBtn').onclick=()=>{
   if(connected){
-    ws.send(JSON.stringify({type:'stop'})); cleanupPeer(); searching=false;
+    ws.send(JSON.stringify({type:'stop'})); connected=false; cleanupPeer(); searching=false;
     log('You have disconnected.'); syncDisc();
   } else if(searching){
     ws.send(JSON.stringify({type:'stop'})); searching=false;
