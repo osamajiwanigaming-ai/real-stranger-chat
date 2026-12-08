@@ -61,6 +61,8 @@ wss.on('connection', (ws) => {
   ws.partner = null;
   ws.mode = null;
   ws.interests = [];
+  ws.isAlive = true;
+  ws.on('pong', () => { ws.isAlive = true; });
   clients.add(ws);
   broadcastOnline();
 
@@ -93,5 +95,16 @@ wss.on('connection', (ws) => {
   ws.on('close', () => { endChat(ws); clients.delete(ws); broadcastOnline(); });
   ws.on('error', () => { try { ws.close(); } catch {} });
 });
+
+// Heartbeat: drop dead connections (closed tabs, lost phones) so ghost users
+// never inflate the online count or get stuck in the matching queue.
+const heartbeat = setInterval(() => {
+  for (const ws of clients) {
+    if (ws.isAlive === false) { try { ws.terminate(); } catch {} continue; }
+    ws.isAlive = false;
+    try { ws.ping(); } catch {}
+  }
+}, 30000);
+wss.on('close', () => clearInterval(heartbeat));
 
 server.listen(PORT, () => console.log(`Real Stranger Chat running on http://localhost:${PORT}`));
