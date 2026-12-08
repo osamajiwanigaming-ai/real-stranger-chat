@@ -165,7 +165,7 @@
       <h1>Talk to strangers,<br><span class="grad">anywhere on Earth.</span></h1>
       <p class="sub">Meet real people from around the world in instant 1-on-1 video and text chats. No bots, no fake profiles, no accounts — just press start.</p>
       <div class="panel">
-        <label>🏷️ Add tags — get matched with people who pick the same tag</label>
+        <label>🏷️ Add your own tags — get matched with people who use the same tag</label>
         <div class="tags" id="tagChips"></div>
         <input id="tagInput" class="interests" placeholder="Type your own tag and press Enter — e.g. TikTok" maxlength="24">
         <p class="tag-hint" id="tagHint">No tags? No problem — you'll be matched with anyone.</p>
@@ -260,7 +260,6 @@ function log(text, cls='sys'){
          p.appendChild(b); p.appendChild(document.createTextNode(text)); }
   $('log').appendChild(p); $('log').scrollTop=$('log').scrollHeight;
 }
-const PRESET_TAGS=['TikTok','Music','Football','Cricket','Gaming','Anime','Movies','Study','English Practice','K-Pop','Fitness','Comedy','Technology','Pakistan','India','USA'];
 const myTags=new Set();
 function syncTagHint(){
   $('tagHint').textContent = myTags.size
@@ -276,7 +275,6 @@ function makeChip(label, selected){
   };
   return b;
 }
-PRESET_TAGS.forEach(t=>$('tagChips').appendChild(makeChip(t,false)));
 $('tagInput').addEventListener('keydown',e=>{
   if(e.key==='Enter' || e.key===','){
     e.preventDefault();
