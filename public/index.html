@@ -74,8 +74,9 @@
   .videos{display:none;flex-direction:column;gap:6px}.videos.on{display:flex}
   .om-vidwrap{position:relative;background:#3a3a3a;border-radius:2px;overflow:hidden}
   .om-vidwrap video{width:100%;display:block;aspect-ratio:4/3.4;object-fit:cover;background:#3a3a3a}
-  body.mirrored .om-vidwrap video{transform:scaleX(-1)}
-  #flipBtn.active{background:#7c3aed;color:#fff}
+  body.mirrored #localVideo{transform:scaleX(-1)}
+  .om-flip{position:absolute;top:6px;right:6px;width:36px;height:36px;padding:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:5}
+  .om-flip.active{background:#7c3aed}
   .om-watermark{position:absolute;left:10px;bottom:8px;color:#f60;font-weight:800;font-size:19px;opacity:.9;pointer-events:none}
   .om-tag{position:absolute;top:8px;left:10px;color:#fff;font-size:12.5px;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:999px;pointer-events:none}
   #camAlert{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(185,18,18,.94);color:#fff;font-size:13px;font-weight:700;text-align:center;padding:9px 10px;border-radius:4px;display:none;z-index:5;animation:pulse 1.2s infinite;line-height:1.35}
@@ -217,7 +218,7 @@
     <div class="om-layout">
       <div class="om-videos videos" id="videos">
         <div class="om-vidwrap"><video id="remoteVideo" autoplay playsinline></video><span class="om-watermark">strangerchat</span><span class="om-tag">Stranger</span></div>
-        <div class="om-vidwrap"><video id="localVideo" autoplay playsinline muted></video><span class="om-tag">You</span><div id="camAlert">⚠️ Blank screen detected!<br><span>Please turn on your camera and show yourself — video chat needs a visible camera.</span></div></div>
+        <div class="om-vidwrap"><video id="localVideo" autoplay playsinline muted></video><span class="om-tag">You</span><button id="flipBtn" class="om-flip" title="Flip your camera (mirror)">⇋</button><div id="camAlert">⚠️ Blank screen detected!<br><span>Please turn on your camera and show yourself — video chat needs a visible camera.</span></div></div>
       </div>
       <div class="om-right">
         <div class="om-top">
@@ -225,7 +226,6 @@
           <span class="om-or">or <a href="#" id="switchModeLink">switch to text</a></span>
           <span class="spacer"></span>
           <button class="gray om-small" id="backBtn" title="Back to home">← Back</button>
-          <button class="gray om-small" id="flipBtn" title="Flip the camera view left-right (mirror)">⇋ Flip</button>
           <button class="red om-small" id="stopBtn">Stop</button>
         </div>
         <div id="log"></div>
