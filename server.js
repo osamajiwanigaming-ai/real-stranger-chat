@@ -32,23 +32,42 @@ function sharedInterest(a, b) {
   const setB = new Set((b.interests || []).map(s => s.toLowerCase()));
   return (a.interests || []).filter(s => setB.has(s.toLowerCase()));
 }
+// Tag matching: two tagged users pair only on a shared tag. If either side has
+// no tags, anyone matches. After 15s of waiting, a tagged user relaxes to anyone
+// so a quiet room never leaves people stuck forever.
+function canMatch(a, b) {
+  if (!a.interests.length || !b.interests.length) return true;
+  if (sharedInterest(a, b).length > 0) return true;
+  const now = Date.now();
+  return now - (a.waitingSince || now) > 15000 || now - (b.waitingSince || now) > 15000;
+}
 function tryMatch(ws) {
   const queue = waiting[ws.mode];
-  // Prefer a partner with a shared interest, otherwise longest-waiting
+  // Prefer a partner with a shared tag, otherwise anyone the rules allow
   let idx = queue.findIndex(other => other !== ws && sharedInterest(ws, other).length > 0);
-  if (idx === -1) idx = queue.findIndex(other => other !== ws);
-  if (idx === -1) { if (!queue.includes(ws)) queue.push(ws); return; }
+  if (idx === -1) idx = queue.findIndex(other => other !== ws && canMatch(ws, other));
+  if (idx === -1) { if (!queue.includes(ws)) { queue.push(ws); ws.waitingSince = ws.waitingSince || Date.now(); } return; }
   const partner = queue.splice(idx, 1)[0];
   removeFromQueue(ws);
+  ws.waitingSince = null; partner.waitingSince = null;
   ws.partner = partner; partner.partner = ws;
   const common = sharedInterest(ws, partner);
   // The person who waited longest initiates the WebRTC offer
   send(partner, { type: 'matched', initiator: true, common });
   send(ws, { type: 'matched', initiator: false, common });
 }
+// Periodic sweep: as waiting users pass the 15s relaxation mark, pair them up.
+setInterval(() => {
+  for (const mode of Object.keys(waiting)) {
+    for (const ws of [...waiting[mode]]) {
+      if (waiting[mode].includes(ws) && !ws.partner) tryMatch(ws);
+    }
+  }
+}, 4000);
 function endChat(ws, reason = 'partner_left') {
   const partner = ws.partner;
   ws.partner = null;
+  ws.waitingSince = null;
   removeFromQueue(ws);
   if (partner) {
     partner.partner = null;
