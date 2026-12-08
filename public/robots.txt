@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://real-stranger-chat-production.up.railway.app/sitemap.xml
+Sitemap: https://realstrangerchat.netlify.app/sitemap.xml

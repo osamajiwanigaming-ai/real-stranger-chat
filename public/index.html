@@ -6,13 +6,16 @@
 <title>Real Stranger Chat — Talk to strangers!</title>
 <meta name="description" content="Real Stranger Chat — free 1-on-1 video and text chat with real strangers from around the world. No sign-up, no bots. A free Omegle alternative: press start and meet someone new in seconds.">
 <meta name="keywords" content="talk to strangers, random video chat, omegle alternative, stranger chat, free video chat, chat with strangers online">
-<link rel="canonical" href="https://real-stranger-chat-production.up.railway.app/">
+<link rel="canonical" href="https://realstrangerchat.netlify.app/">
 <meta name="theme-color" content="#070812">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Real Stranger Chat">
 <meta property="og:title" content="Real Stranger Chat — Talk to strangers, anywhere on Earth">
 <meta property="og:description" content="Free 1-on-1 video and text chat with real people worldwide. No sign-up, no bots — press start and say hi.">
-<meta property="og:url" content="https://real-stranger-chat-production.up.railway.app/">
+<meta property="og:url" content="https://realstrangerchat.netlify.app/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Real Stranger Chat","url":"https://realstrangerchat.netlify.app/","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires a modern web browser; camera and microphone for video chat","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free 1-on-1 random video and text chat with real strangers from around the world. No sign-up, no bots — a free Omegle alternative."}
+</script>
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Real Stranger Chat — Talk to strangers!">
 <meta name="twitter:description" content="Free 1-on-1 video and text chat with real strangers worldwide. No sign-up, no bots.">
@@ -47,6 +50,12 @@
   .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px;text-align:center}
   .step{padding:18px;border-radius:16px;border:1px dashed var(--border);color:var(--muted);font-size:14.5px}.step b{display:block;color:var(--txt);font-size:16px;margin-bottom:4px}
   .section-title{text-align:center;font-size:24px;font-weight:800;margin-top:44px}
+  .about{max-width:760px;margin:14px auto 0;color:var(--muted);font-size:15.5px;line-height:1.65;text-align:center}
+  .about b{color:var(--txt)}
+  .faq{max-width:760px;margin:18px auto 0;text-align:left}
+  .faq details{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-bottom:10px;backdrop-filter:blur(8px)}
+  .faq summary{cursor:pointer;font-weight:700;font-size:16px;color:var(--txt)}
+  .faq p{color:var(--muted);font-size:14.5px;line-height:1.6;margin-top:8px}
   .safety{color:var(--muted);font-size:13.5px;text-align:center;max-width:680px;margin:34px auto 0;line-height:1.6}
   /* Chat UI — classic Omegle video-chat layout (like the reference screenshots) */
   body.in-chat{background:#e9e9e9;color:#222}
@@ -172,6 +181,18 @@
       <div class="step"><b>1. Press Start</b>Choose video or text — no sign-up needed.</div>
       <div class="step"><b>2. Get matched</b>We pair you with someone online right now.</div>
       <div class="step"><b>3. Say hi 👋</b>Chat, make a friend, or press Next for someone new.</div>
+    </section>
+
+    <h2 class="section-title">What is Real Stranger Chat?</h2>
+    <p class="about"><b>Real Stranger Chat</b> is a free random video chat and text chat website where you can <b>talk to strangers online</b> from all over the world. Press start and you are matched instantly with a real person for a 1-on-1 conversation — no sign-up, no bots, no fake profiles. Looking for a free <b>Omegle alternative</b>? Chat by video with your camera on, or keep it simple with classic text chat, meet new people, practise a language, or just pass the time. When you are done, press Next and meet someone new.</p>
+
+    <h2 class="section-title">Frequently asked questions</h2>
+    <section class="faq">
+      <details><summary>Is Real Stranger Chat free?</summary><p>Yes — completely free. There are no accounts, no subscriptions and no coins. Press Start Video Chat or Start Text Chat and you are matched with a real stranger in seconds.</p></details>
+      <details><summary>Do I need to sign up or download an app?</summary><p>No. Real Stranger Chat runs entirely in your web browser on phone, tablet or computer. No download, no registration, no profile — just open the site and start chatting.</p></details>
+      <details><summary>Is this like Omegle?</summary><p>Yes, it works the same way: random 1-on-1 matching with strangers for video or text chat, with a Next button to move to someone new. Real Stranger Chat is a free Omegle alternative that focuses on real people only — video chat requires a live camera, so you always talk to a real person, never a recording or a bot.</p></details>
+      <details><summary>Is Real Stranger Chat safe?</summary><p>Chats are private and are never saved, and no personal information is needed to use the site. Stay safe: never share your real name, address, social media or payment details with strangers, and leave any chat that makes you uncomfortable — you can disconnect at any time.</p></details>
+      <details><summary>Can I chat with people from other countries?</summary><p>Yes. Visitors come from all over the world, and you can add your interests (music, football, gaming, movies and more) to be matched with someone who shares them, wherever they live.</p></details>
     </section>
 
     <p class="safety">Stay safe: never share personal info (real name, address, socials, payment details) with strangers. You must be 18+, or use this with a parent/guardian's permission where required. Be kind — there's a real person on the other side.</p>
