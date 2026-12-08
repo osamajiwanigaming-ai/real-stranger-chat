@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://realstrangerchat.pages.dev/sitemap.xml
+Sitemap: https://realstrangerchat.vercel.app/sitemap.xml
