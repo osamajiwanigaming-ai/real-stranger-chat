@@ -38,6 +38,11 @@
   .panel label{font-size:14px;color:var(--muted);display:block;margin-bottom:8px;font-weight:600}
   .interests{width:100%;padding:14px 16px;font-size:16px;border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.35);color:var(--txt);outline:none}
   .interests:focus{border-color:var(--a2);box-shadow:0 0 0 3px rgba(6,182,212,.25)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .tag{padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--txt);font-size:14px;font-weight:600;cursor:pointer}
+  .tag:hover{background:rgba(255,255,255,.14)}
+  .tag.on{background:linear-gradient(90deg,var(--a1),var(--a2));border-color:transparent;color:#fff}
+  .tag-hint{color:var(--muted);font-size:13px;margin-top:8px}
   .btns{display:flex;gap:14px;margin-top:18px;flex-wrap:wrap}
   button{cursor:pointer;border:none;border-radius:14px;padding:16px 30px;font-size:17px;font-weight:800;color:#fff;transition:transform .15s,box-shadow .15s,opacity .15s}
   button:hover{transform:translateY(-2px)} button:disabled{opacity:.5;cursor:default}
@@ -160,8 +165,10 @@
       <h1>Talk to strangers,<br><span class="grad">anywhere on Earth.</span></h1>
       <p class="sub">Meet real people from around the world in instant 1-on-1 video and text chats. No bots, no fake profiles, no accounts — just press start.</p>
       <div class="panel">
-        <label for="interests">What do you want to talk about? (optional)</label>
-        <input id="interests" class="interests" placeholder="music, football, movies, gaming, anime…">
+        <label>🏷️ Add tags — get matched with people who pick the same tag</label>
+        <div class="tags" id="tagChips"></div>
+        <input id="tagInput" class="interests" placeholder="Type your own tag and press Enter — e.g. TikTok" maxlength="24">
+        <p class="tag-hint" id="tagHint">No tags? No problem — you'll be matched with anyone.</p>
         <div class="btns">
           <button class="btn-video" id="startVideo">📹 Start Video Chat</button>
           <button class="btn-text" id="startText">💬 Start Text Chat</button>
@@ -253,7 +260,37 @@ function log(text, cls='sys'){
          p.appendChild(b); p.appendChild(document.createTextNode(text)); }
   $('log').appendChild(p); $('log').scrollTop=$('log').scrollHeight;
 }
-function interests(){ return $('interests').value.split(',').map(s=>s.trim()).filter(Boolean); }
+const PRESET_TAGS=['TikTok','Music','Football','Cricket','Gaming','Anime','Movies','Study','English Practice','K-Pop','Fitness','Comedy','Technology','Pakistan','India','USA'];
+const myTags=new Set();
+function syncTagHint(){
+  $('tagHint').textContent = myTags.size
+    ? 'Your tags: '+[...myTags].map(t=>'#'+t).join('  ')+' — we match these first.'
+    : 'No tags? No problem — you\'ll be matched with anyone.';
+}
+function makeChip(label, selected){
+  const b=document.createElement('button'); b.type='button'; b.className='tag'+(selected?' on':''); b.textContent='#'+label;
+  b.onclick=()=>{
+    if(myTags.has(label)){ myTags.delete(label); b.classList.remove('on'); }
+    else if(myTags.size<5){ myTags.add(label); b.classList.add('on'); }
+    syncTagHint();
+  };
+  return b;
+}
+PRESET_TAGS.forEach(t=>$('tagChips').appendChild(makeChip(t,false)));
+$('tagInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter' || e.key===','){
+    e.preventDefault();
+    const v=$('tagInput').value.trim().replace(/^#+/,'').slice(0,24);
+    if(v && !myTags.has(v) && myTags.size<5){
+      myTags.add(v);
+      const exists=[...$('tagChips').children].some(c=>c.textContent==='#'+v);
+      if(!exists) $('tagChips').appendChild(makeChip(v,true));
+      else [...$('tagChips').children].forEach(c=>{ if(c.textContent==='#'+v) c.classList.add('on'); });
+    }
+    $('tagInput').value=''; syncTagHint();
+  }
+});
+function interests(){ return [...myTags]; }
 function syncDisc(){
   const inp=$('msg'), sbtn=$('sendBtn');
   if(connected){ inp.disabled=false; sbtn.disabled=false; inp.placeholder='Type a message…'; inp.focus(); }
