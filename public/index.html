@@ -41,12 +41,6 @@
   .btn-video{flex:1;background:linear-gradient(90deg,var(--a1),var(--a2));box-shadow:0 12px 30px rgba(124,58,237,.4)}
   .btn-text{flex:1;background:rgba(255,255,255,.1);border:1px solid var(--border);color:var(--txt)}
   .trust{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin-top:16px}
-  .share-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px;align-items:center}
-  .share-row .lbl{color:var(--muted);font-size:14px;font-weight:600}
-  .share-btn{padding:11px 18px;font-size:14.5px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--txt)}
-  .share-btn:hover{background:rgba(255,255,255,.16)}
-  #inviteBar{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:#fff8e6;border:1px solid #f0d48a;color:#5b4a12;border-radius:4px;padding:9px 12px;margin-bottom:8px;font-size:14px}
-  #inviteBar button{padding:8px 14px;font-size:13.5px;border-radius:5px}
   .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:42px}
   .feat{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;backdrop-filter:blur(8px)}
   .feat .ic{font-size:26px;margin-bottom:10px}.feat h3{font-size:17px;margin-bottom:6px}.feat p{color:var(--muted);font-size:14.5px;line-height:1.5}
@@ -164,13 +158,6 @@
           <button class="btn-text" id="startText">💬 Start Text Chat</button>
         </div>
         <div class="trust"><span>⚡ Matched in seconds</span><span>🔒 Chats are never saved</span><span>🚪 Leave anytime — Next / Stop</span></div>
-        <div class="share-row">
-          <span class="lbl">📣 Invite friends — more people, faster matches:</span>
-          <button class="share-btn" id="shareNative">Share</button>
-          <button class="share-btn" id="shareWA">WhatsApp</button>
-          <button class="share-btn" id="shareTG">Telegram</button>
-          <button class="share-btn" id="copyLink">Copy link</button>
-        </div>
       </div>
     </section>
 
@@ -210,7 +197,6 @@
           <button class="gray om-small" id="backBtn" title="Back to home">← Back</button>
           <button class="red om-small" id="stopBtn">Stop</button>
         </div>
-        <div id="inviteBar"><span>⏳ Waiting for a stranger… the more people online, the faster you match.</span><button class="blue" id="inviteCopy">📋 Copy invite link</button></div>
         <div id="log"></div>
       </div>
       <button class="om-newbtn" id="nextBtn">New<span>Esc</span></button>
@@ -226,7 +212,10 @@
 <script>
 const $ = id => document.getElementById(id);
 const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-const ws = new WebSocket(proto + '//' + location.host);
+// The page can also be served from our clean public domain (static host);
+// the matching server always lives on Railway, so connect there directly then.
+const WS_HOST = location.host.includes('railway.app') ? location.host : 'real-stranger-chat-production.up.railway.app';
+const ws = new WebSocket(proto + '//' + WS_HOST);
 let mode = 'text', pc = null, localStream = null, connected = false, searching = false;
 
 const ICE = { iceServers: [
@@ -246,7 +235,6 @@ function log(text, cls='sys'){
 function interests(){ return $('interests').value.split(',').map(s=>s.trim()).filter(Boolean); }
 function syncDisc(){
   const inp=$('msg'), sbtn=$('sendBtn');
-  $('inviteBar').style.display = (searching && !connected) ? 'flex' : 'none';
   if(connected){ inp.disabled=false; sbtn.disabled=false; inp.placeholder='Type a message…'; inp.focus(); }
   else if(searching){ inp.disabled=true; sbtn.disabled=true; inp.placeholder='Looking for a stranger…'; }
   else { inp.disabled=true; sbtn.disabled=true; inp.placeholder = mode==='text' ? 'Press New to find a stranger' : 'Disconnected'; }
@@ -372,18 +360,6 @@ function sendMsg(){
 }
 $('startText').onclick=()=>start('text');
 $('startVideo').onclick=()=>start('video');
-const SITE_URL='https://real-stranger-chat-production.up.railway.app/';
-const SHARE_TEXT='Talk to strangers from around the world — free 1-on-1 video & text chat, no sign-up! Join me on Real Stranger Chat:';
-function copySiteLink(btn){
-  const done=()=>{ const old=btn.textContent; btn.textContent='✅ Copied!'; setTimeout(()=>btn.textContent=old,1800); };
-  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(SITE_URL).then(done).catch(done); }
-  else { const ta=document.createElement('textarea'); ta.value=SITE_URL; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy')}catch(e){} ta.remove(); done(); }
-}
-$('shareNative').onclick=()=>{ if(navigator.share){ navigator.share({title:'Real Stranger Chat', text:SHARE_TEXT, url:SITE_URL}).catch(()=>{}); } else copySiteLink($('shareNative')); };
-$('shareWA').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(SHARE_TEXT+' '+SITE_URL),'_blank');
-$('shareTG').onclick=()=>window.open('https://t.me/share/url?url='+encodeURIComponent(SITE_URL)+'&text='+encodeURIComponent(SHARE_TEXT),'_blank');
-$('copyLink').onclick=()=>copySiteLink($('copyLink'));
-$('inviteCopy').onclick=()=>copySiteLink($('inviteCopy'));
 $('logoHome').onclick=goHome;
 $('brandHome').onclick=goHome;
 $('backBtn').onclick=goHome;
